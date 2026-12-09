@@ -467,9 +467,6 @@
       .copy-status{ font-family:"Montserrat",sans-serif; font-size:.75rem; color:#EFD9A0; min-height:1.2em; }
       .brief .hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; overflow:hidden; }
       .form-actions{ display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; }
-      .btn-copy{ border:1px solid rgba(242,231,213,.42); color:var(--paper); background:transparent; }
-      .btn-copy:hover{ border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
-      .btn-copy .arr{ background:transparent; color:inherit; border:1px solid rgba(242,231,213,.42); }
       .btn[disabled]{ opacity:.65; cursor:wait; transform:none; }
       .form-status{ font-family:"Montserrat",sans-serif; font-size:.86rem; line-height:1.5; min-height:1.3em; display:block; }
       .form-status.success{ color:#BFE8C5; }
@@ -982,7 +979,6 @@
                   <textarea id="bf-need" name="need" placeholder="e.g. We miss enquiries after hours and quote follow-ups take too long…" required></textarea></div>
                 <div class="form-actions">
                   <button type="submit" class="btn btn-accent" id="sendBtn">Send my brief <span class="arr">→</span></button>
-                  <button type="button" class="btn btn-copy" id="copyBtn">Copy my brief</button>
                 </div>
                 <span class="form-status copy-status" id="formStatus" role="status" aria-live="polite"></span>
               </form>
@@ -1082,41 +1078,13 @@
       });
       if (!reduced && panels.length) panelAuto();
 
-      /* ---------- brief: send via Web3Forms + copy fallback ---------- */
+      /* ---------- brief: send via Web3Forms ---------- */
       var form = document.getElementById("briefForm"), status = document.getElementById("formStatus");
-      var sendBtn = document.getElementById("sendBtn"), copyBtn = document.getElementById("copyBtn");
+      var sendBtn = document.getElementById("sendBtn");
       function setStatus(msg, kind){
         status.textContent = msg;
         status.className = "form-status copy-status" + (kind ? " " + kind : "");
       }
-      function buildBrief(){
-        var name = document.getElementById("bf-name").value.trim();
-        var email = document.getElementById("bf-email").value.trim();
-        var type = document.getElementById("bf-type").value;
-        var need = document.getElementById("bf-need").value.trim();
-        return "Hi Nilma,\n\n" +
-          (name ? "I'm " + name + ". " : "") +
-          "I run a " + type.toLowerCase() + " business.\n" +
-          (email ? "My email is " + email + ".\n" : "") +
-          "\nWhat I'd like to improve:\n" + (need || "—") + "\n\n" +
-          "Could we book a discovery call to talk it through?";
-      }
-      function copyBrief(){
-        var text = buildBrief();
-        function done(){ setStatus("✓ Brief copied — paste it into an email or message to Nilma to start the conversation.", "success"); }
-        function fallback(){
-          var ta = document.createElement("textarea");
-          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand("copy"); done(); }
-          catch(err){ setStatus("Copy didn't work here — your brief: " + text.replace(/\n/g, " "), "error"); }
-          document.body.removeChild(ta);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(text).then(done, fallback);
-        } else fallback();
-      }
-      if (copyBtn) copyBtn.addEventListener("click", copyBrief);
       form.addEventListener("submit", function(e){
         e.preventDefault();
         if (!form.checkValidity()){ form.reportValidity(); return; }
@@ -1136,11 +1104,11 @@
               setStatus("✓ Thank you — your brief has been sent. Nilma will reply to " + emailVal + " soon.", "success");
               form.reset();
             } else {
-              setStatus("Sorry, sending didn't work this time. Please try again, or use “Copy my brief” above and paste it into an email or message to Nilma.", "error");
+              setStatus("Sorry, sending didn't work this time. Please check your details and try again.", "error");
             }
           });
         }).catch(function(){
-          setStatus("Sorry, sending didn't work this time — please check your connection and try again, or use “Copy my brief” above and paste it into an email or message to Nilma.", "error");
+          setStatus("Sorry, sending didn't work this time — please check your connection and try again.", "error");
         }).finally(function(){
           sendBtn.disabled = false;
           sendBtn.innerHTML = originalBtn;
