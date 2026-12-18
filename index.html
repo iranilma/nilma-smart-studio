@@ -1023,6 +1023,10 @@ try{if(localStorage.getItem('cookie-consent')==='granted')gtag('consent','update
           <span>© 2026 Nilma Fernandes · Nilma VA</span>
           <span class="mono">Your business can work smarter.</span>
         </div>
+        <p style="color:var(--muted);font-size:0.85rem;line-height:1.6;max-width:720px;margin-top:1rem">
+          Privacy &amp; analytics: this site uses Google Analytics to understand visits and clicks (such as contact and portfolio clicks and successful form submissions). Analytics cookies are only set if you accept in the cookie banner, and your form contents are never sent to Google Analytics.
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Google Privacy Policy</a>
+        </p>
       </div>
     </footer>
 
@@ -1110,6 +1114,7 @@ try{if(localStorage.getItem('cookie-consent')==='granted')gtag('consent','update
         }).then(function(res){
           return res.json().catch(function(){ return null; }).then(function(data){
             if (res.ok && data && data.success){
+              if (typeof window.gtag === "function") { window.gtag("event", "form_submit", { form_id: "briefForm", site_hostname: window.location.hostname }); }
               setStatus("✓ Thank you — your brief has been sent. Nilma will reply to " + emailVal + " soon.", "success");
               form.reset();
             } else {
@@ -1377,5 +1382,56 @@ document.body.appendChild(b);
 function choose(v){try{localStorage.setItem('cookie-consent',v);}catch(e){} if(v==='granted'&&window.gtag)gtag('consent','update',{'analytics_storage':'granted'}); b.remove();}
 document.getElementById('cc-accept').onclick=function(){choose('granted');};
 document.getElementById('cc-decline').onclick=function(){choose('denied');};})();</script>
+  <!-- GA4 click events (G-82KKH85GG6): contact_click + portfolio_click.
+       form_submit fires only after a successful form send (see the form handler).
+       No email addresses, phone numbers or form contents are sent to GA4.
+       Events respect the consent banner: analytics_storage is denied until Accept. -->
+  <script>
+  (function () {
+    function cleanText(el) {
+      return (el.innerText || el.textContent || '')
+        .replace(/\s+/g, ' ').trim()
+        .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
+        .replace(/\+?\d[\d\s-]{7,}\d/g, '[phone]')
+        .slice(0, 100);
+    }
+    function send(name, params) {
+      if (typeof window.gtag !== 'function') return;
+      params.site_hostname = window.location.hostname;
+      window.gtag('event', name, params);
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (!href || href === '#') return;
+      var isWhatsApp = /wa\.me|whatsapp/i.test(href);
+      var isEmail = /^mailto:/i.test(href);
+      var isPhone = /^tel:/i.test(href);
+      var isContact = href === '#contact' || isEmail || isPhone || isWhatsApp;
+      var isPortfolio = href === '#work' || !!a.closest('#work');
+      if (!isContact && !isPortfolio) return;
+      var linkType = isEmail ? 'email' : isPhone ? 'phone' : isWhatsApp ? 'whatsapp'
+        : href === '#contact' ? 'contact_section'
+        : href === '#work' ? 'work_section' : 'external';
+      var dest = linkType;
+      if (linkType === 'external' || linkType === 'contact_section' || linkType === 'work_section') {
+        try {
+          var u = new URL(href, window.location.href);
+          dest = u.hostname === window.location.hostname
+            ? u.pathname + u.hash
+            : u.hostname + u.pathname;
+        } catch (err) { dest = href.split('?')[0]; }
+      }
+      var params = { link_text: cleanText(a), link_type: linkType, link_destination: dest };
+      var card = a.closest('article, .project-card, .work-card');
+      if (card) {
+        var h = card.querySelector('h3');
+        if (h) params.portfolio_item = cleanText(h);
+      }
+      send(isPortfolio ? 'portfolio_click' : 'contact_click', params);
+    }, true);
+  })();
+  </script>
 </body>
 </html>
