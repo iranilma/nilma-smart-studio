@@ -518,8 +518,17 @@
         *{ transition-duration:.01ms !important; }
       }
     </style>
-  </head>
-  <body>
+  <!-- Google Tag Manager + GA4 with Consent Mode v2 (default denied) -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});
+try{if(localStorage.getItem('cookie-consent')==='granted')gtag('consent','update',{'analytics_storage':'granted'});}catch(e){}
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TRKZZMRB');</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-82KKH85GG6"></script>
+<script>gtag('js',new Date());gtag('config','G-82KKH85GG6');</script>
+<!-- End Google Tag Manager + GA4 -->
+</head>
+  <body><!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TRKZZMRB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
+
     <div class="cursor" aria-hidden="true"><span>View</span></div>
 
     <header class="site">
@@ -1360,5 +1369,13 @@
       });
     })();
     </script>
-  </body>
+  <script>(function(){try{if(localStorage.getItem('cookie-consent'))return;}catch(e){return;}
+var b=document.createElement('div');b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookie consent');
+b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;max-width:560px;margin:0 auto;background:#fff;color:#222;border:1px solid #ddd;border-radius:12px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:14px/1.5 system-ui,sans-serif';
+b.innerHTML='<p style="margin:0 0 12px">We use cookies to understand how visitors use this site (Google Analytics). No measurement cookies are set unless you accept.</p><div style="display:flex;gap:10px"><button id="cc-accept" style="flex:1;padding:10px;border:0;border-radius:8px;background:#222;color:#fff;cursor:pointer;font:inherit">Accept</button><button id="cc-decline" style="flex:1;padding:10px;border:1px solid #222;border-radius:8px;background:#fff;color:#222;cursor:pointer;font:inherit">Decline</button></div>';
+document.body.appendChild(b);
+function choose(v){try{localStorage.setItem('cookie-consent',v);}catch(e){} if(v==='granted'&&window.gtag)gtag('consent','update',{'analytics_storage':'granted'}); b.remove();}
+document.getElementById('cc-accept').onclick=function(){choose('granted');};
+document.getElementById('cc-decline').onclick=function(){choose('denied');};})();</script>
+</body>
 </html>
